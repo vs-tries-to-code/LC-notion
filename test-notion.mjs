@@ -8,13 +8,16 @@ if (!TOKEN || !DATABASE_ID) {
   throw new Error("Missing NOTION_API_KEY or NOTION_DATABASE_ID in .env")
 }
 
-async function notionRequest(endpoint) {
-  const response = await fetch(`https://api.notion.com/v1/${endpoint}`, {
-    headers: {
+async function notionRequest(endpoint, options = {}) {
+  const response = await fetch(`https://api.notion.com/v1/${endpoint}`,
+    {
+    method: options.method ?? "GET",
+    headers: {  
       Authorization: `Bearer ${TOKEN}`,
       "Notion-version": VERSION,
       "Content-Type": "application/json"
-    }
+      },
+    body: options.body  
   });
 
   const data = await response.json();
@@ -34,6 +37,26 @@ async function main() {
 
   // Extract the data source
   const dataSourceId = db.data_sources[0].id;
+
+  const pageData = {
+    parent: {
+      data_source_id: dataSourceId
+    },
+
+    properties: {
+      "Problem": {
+        title: [
+          {
+            text: {
+              content: "Two Sum"
+            }
+          }
+        ]
+      }
+    }
+  };
+
+  console.log(JSON.stringify(pageData, null, 2));
   
   // Retrieve the data source and its properties
   const schema = await notionRequest(`data_sources/${dataSourceId}`);
@@ -59,7 +82,16 @@ async function main() {
       }
   
       console.log("\nNotion connection test passed!");
-  }
+
+  const createdPage = await notionRequest("pages",
+    {
+      method: "POST",
+      body: JSON.stringify(pageData)
+    });
+
+  console.log("Notion page URL:", createdPage.url);
+
+}
   
   main().catch(error => {
       console.error("\nTest failed:", error.message);
