@@ -1,5 +1,7 @@
 console.log("LeetCode Notion extension loaded!");
 
+let lastAcceptedResultElement = null;
+
 //track changes to the span tag which contains 'accepted'
 function checkSubmission() {
 
@@ -10,8 +12,18 @@ function checkSubmission() {
 
     const result = resultElement?.textContent.trim();
 
-    if (result === "Accepted") {
-        console.log("Accepted submission detected!");
+    if (result === "Accepted" && lastAcceptedResultElement !== resultElement) {
+      // entire complete URL of the page
+      const problemUrl = window.location.href;
+
+      // pathname gives the path
+      // split, similar to that in python, returns a list 
+      // filter removes empty strings, if any 
+      const pathParts = window.location.pathname.split("/").filter(Boolean); 
+      const problemSlug = pathParts[1];
+      console.log("Accepted submission detected!");
+      console.log("Problem URL:", problemUrl);
+      console.log("Problem slug:", problemSlug);
     }
 
 }
