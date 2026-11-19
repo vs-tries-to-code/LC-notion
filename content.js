@@ -1,9 +1,42 @@
-console.log("LeetCode Notion extension loaded!");
+console.log("Content script initialised\n");
 
 let lastProcessedSubmissionId = null;
 
+//querying according to graphQL schema provided by LeetCode
+async function getProblemDetails(problemSlug) {
+
+    const response = await fetch("https://leetcode.com/graphql", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            query: `
+                query questionData($titleSlug: String!) { 
+                    question(titleSlug: $titleSlug) {
+                        questionFrontendId
+                        title
+                        titleSlug
+                        difficulty
+                    }
+                }
+            `, //graphQL query. $titleSlug is a variable, the properties are as per the schema 
+            variables: {
+                titleSlug: problemSlug
+            }
+        })
+    });
+
+    const data = await response.json();
+
+    if (!data.data?.question) {
+        throw new Error("Could not retrieve problem details");
+    }
+
+    return data.data.question;
+}
 //track changes to the span tag which contains 'accepted'
-function checkSubmission() {
+async function checkSubmission() {
 
   const resultElement = document.querySelector(
       // exact tag and attribute as per inspection of code
@@ -26,20 +59,32 @@ function checkSubmission() {
       const problemSlug = pathParts[1];
       const submissionId = pathParts[3];
 
-  if (submissionId === lastProcessedSubmissionId) {
-    return;
+      // guard so that other components of path are not treated as submissionid
+      if (!submissionId || !/^\d+$/.test(submissionId)) {
+          return;
+      }
+      if (submissionId === lastProcessedSubmissionId) {
+        return;
       }
 
-  // guard so that other components of path are not treated as submissionid
-  if (!submissionId || !/^\d+$/.test(submissionId)) {
-      return;
-  }
-  console.log("Accepted submission detected!");
-  console.log("Problem URL:", problemUrl);
-  console.log("Problem slug:", problemSlug);
-  console.log("Submission id:", submissionId);
-}
+      // preventing duplicate callbacks
+      lastProcessedSubmissionId = submissionId;
 
+  console.log("Accepted submission detected!");
+  try {
+    
+    const problemDetails = await getProblemDetails(problemSlug);
+    console.log("Problem number:", problemDetails.questionFrontendId);
+    console.log("Problem title:", problemDetails.title)
+    console.log("Difficulty:", problemDetails.difficulty);
+    console.log("Problem URL:", problemUrl);
+    console.log("Submission ID:", submissionId);
+  }
+
+  catch (error) {
+    console.error("Failed to retrieve problem details:", error);
+  }
+}
 
 // check the page immediately when the script starts.
 checkSubmission();
