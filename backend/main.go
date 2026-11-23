@@ -10,15 +10,18 @@ type Problem struct {
 	SubmissionId int
 }
 
-func printProblem(p Problem){
-	fmt.Printf("Problem number : %d", p.Number) //Println doesn't need format specifiers fmt.Println("Problem number", p.Number)
-	fmt.Printf("Title : %s", p.Title)
-	fmt.Printf("Difficulty level : %s", p.Difficulty)
-	fmt.Printf("Problem url : %s", p.URL)
-	fmt.Printf("Submission Id : %d", p.SubmissionId)
+func printProblem(problems []Problem){
+	for _, problem := range problems { 		//for i:=0; i<len(problems); i++ alternatively. Here _ can be replaced with i to access index. problem receives the element at each index
+		fmt.Printf("Problem number : %d\n", problem.Number) //Println doesn't need format specifiers fmt.Println("Problem number", p.Number)
+		fmt.Printf("Title : %s\n", problem.Title) //problem is a struct type, . can be used to access the element 
+		fmt.Printf("Difficulty level : %s\n", problem.Difficulty)
+		fmt.Printf("Problem url : %s\n", problem.URL)
+		fmt.Printf("Submission Id : %d\n", problem.SubmissionId)
+	}
 }
 
+
 func main(){
-	p := Problem{1, "two sum", "easy", "leetcode.com/two-sum", 21213232423} //specify struct type Problem 
-	printProblem(p)
+	problems := []Problem{{1, "two sum", "easy", "leetcode.com/two-sum", 21213232423},{2, "binary search", "easy", "leetcode.com/binary-search", 21213532423},{3, "merge k sorted", "hard", "leetcode.com/merge", 27713232423} }//specify struct type Problem 
+	printProblem(problems)
 }
