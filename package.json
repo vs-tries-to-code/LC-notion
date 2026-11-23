@@ -1,0 +1,23 @@
+{
+  "name": "lc-notion",
+  "version": "1.0.0",
+  "description": "sometimes reinventing the wheel is the way to go",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vs-tries-to-code/LC-notion.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/vs-tries-to-code/LC-notion/issues"
+  },
+  "homepage": "https://github.com/vs-tries-to-code/LC-notion#readme",
+  "dependencies": {
+    "dotenv": "^18.0.9"
+  }
+}
