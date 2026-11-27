@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"log"
 	)
 
 type Problem struct {
@@ -28,8 +29,16 @@ func main(){
 	problems := []Problem{{1, "two sum", "easy", "leetcode.com/two-sum", 21213232423},{2, "binary search", "easy", "leetcode.com/binary-search", 21213532423},{3, "merge k sorted", "hard", "leetcode.com/merge", 27713232423} }//specify struct type Problem 
 	printProblem(problems)
 	http.HandleFunc("/", func( w http.ResponseWriter, r *http.Request){
-		fmt.Fprint(w, "hello")
+		switch r.Method {
+			case "GET":
+				fmt.Fprint(w, "Backend running")
+			case "POST":
+				fmt.Fprint(w, "post request received")
+			default:
+				w.WriteHeader(http.StatusMethodNotAllowed)
+				fmt.Fprint(w, "method not allowed")
+		}
 	})
 
-	http.ListenAndServe(":5000", nil); // nil asks Go to use its default multiplexer
+	log.Fatal(http.ListenAndServe(":5000", nil)); // nil asks Go to use its default multiplexer
 }
