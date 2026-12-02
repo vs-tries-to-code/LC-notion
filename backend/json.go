@@ -27,4 +27,13 @@ func main(){
 	}
 
 	fmt.Println(string(data))
+
+	jsonstring := `{"number":2,"title":"Three sum","difficulty":"Medium","url":"leetcode.com/three-sum","submissionid":2923241231}`
+
+	err = json.Unmarshal([]byte(jsonstring), &p);
+	if (err != nil){
+		fmt.Println("malformed json error");
+	}
+
+	fmt.Println(p.Number, p.Difficulty, p.SubmissionID, p.Title)
 }
