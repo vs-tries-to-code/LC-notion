@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"github.com/joho/godotenv"
+	"os"
 )
 
 type Problem struct {
@@ -24,7 +26,7 @@ func problemsHandler(w http.ResponseWriter, r *http.Request){
 
 	var p Problem
 
-	err := json.NewDecoder(r.Body).Decode(&p)
+	err := json.NewDecoder(r.Body).Decode(&p) //r.Body is a stream from which the decoder reads the json data 
 
 	if (err != nil){
 		http.Error(w, "invalid json", http.StatusBadRequest)
@@ -36,20 +38,18 @@ func problemsHandler(w http.ResponseWriter, r *http.Request){
     fmt.Fprintln(w, "Problem received:", p.Title)
 }
 
-func printProblem(problems []Problem){
-	for _, problem := range problems { 		//for i:=0; i<len(problems); i++ alternatively. Here _ can be replaced with i to access index. problem receives the element at each index
-		fmt.Printf("Problem number : %d\n", problem.Number) //Println doesn't need format specifiers fmt.Println("Problem number", p.Number)
-		fmt.Printf("Title : %s\n", problem.Title) //problem is a struct type, . can be used to access the element 
-		fmt.Printf("Difficulty level : %s\n", problem.Difficulty)
-		fmt.Printf("Problem url : %s\n", problem.URL)
-		fmt.Printf("Submission Id : %s\n", problem.SubmissionId)
-	}
-}
-
-
 func main(){
-	problems := []Problem{{1, "two sum", "easy", "leetcode.com/two-sum", "21213232423"},{2, "binary search", "easy", "leetcode.com/binary-search", "21213532423"},{3, "merge k sorted", "hard", "leetcode.com/merge", "27713232423"} }//specify struct type Problem 
-	printProblem(problems)
+	err := godotenv.Load()
+	if (err != nil){
+		log.Fatal("Failed to load .env")
+	}
+
+	APIkey := os.Getenv("NOTION_API_KEY")
+	dbID := os.Getenv("NOTION_DATABASE_ID")
+
+	fmt.Println("api key loaded: ", APIkey != "")
+	fmt.Println("db id loaded: ", dbID != "")
+	
 	http.HandleFunc("/", func( w http.ResponseWriter, r *http.Request){
 		switch r.Method {
 			case "GET":
