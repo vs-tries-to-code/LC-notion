@@ -1,17 +1,39 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
-	"net/http"
 	"log"
-	)
+	"net/http"
+)
 
 type Problem struct {
 	Number int //type name after variable name!
 	Title string
 	Difficulty string
 	URL string
-	SubmissionId int
+	SubmissionId string
+}
+
+func problemsHandler(w http.ResponseWriter, r *http.Request){
+	if r.Method != http.MethodPost{
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		fmt.Fprintln(w, "only POST requests allowed")
+		return
+	}
+
+	var p Problem
+
+	err := json.NewDecoder(r.Body).Decode(&p)
+
+	if (err != nil){
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return 
+	}
+
+	fmt.Println("Received problem:", p.Title)
+	
+    fmt.Fprintln(w, "Problem received:", p.Title)
 }
 
 func printProblem(problems []Problem){
@@ -20,13 +42,13 @@ func printProblem(problems []Problem){
 		fmt.Printf("Title : %s\n", problem.Title) //problem is a struct type, . can be used to access the element 
 		fmt.Printf("Difficulty level : %s\n", problem.Difficulty)
 		fmt.Printf("Problem url : %s\n", problem.URL)
-		fmt.Printf("Submission Id : %d\n", problem.SubmissionId)
+		fmt.Printf("Submission Id : %s\n", problem.SubmissionId)
 	}
 }
 
 
 func main(){
-	problems := []Problem{{1, "two sum", "easy", "leetcode.com/two-sum", 21213232423},{2, "binary search", "easy", "leetcode.com/binary-search", 21213532423},{3, "merge k sorted", "hard", "leetcode.com/merge", 27713232423} }//specify struct type Problem 
+	problems := []Problem{{1, "two sum", "easy", "leetcode.com/two-sum", "21213232423"},{2, "binary search", "easy", "leetcode.com/binary-search", "21213532423"},{3, "merge k sorted", "hard", "leetcode.com/merge", "27713232423"} }//specify struct type Problem 
 	printProblem(problems)
 	http.HandleFunc("/", func( w http.ResponseWriter, r *http.Request){
 		switch r.Method {
@@ -40,5 +62,7 @@ func main(){
 		}
 	})
 
+	http.HandleFunc("/problems", problemsHandler)
+	
 	log.Fatal(http.ListenAndServe(":5000", nil)); // nil asks Go to use its default multiplexer
 }
