@@ -8,6 +8,66 @@ import (
 	"time"
 )
 
+type NotionParent struct{
+	Type string `json:"type"`
+	DataSourceID `json:"data_source_id"`
+}
+
+type NotionPagePayload struct{
+	Parent NotionParent `json:"parent"`
+	Properties map[string]any `json:"properties"`
+}
+
+
+func createPayload(p Problem, dataSourceID string) NotionPagePayload {
+    payload := NotionPagePayload{
+        Parent: NotionParent{
+            Type:         "data_source_id",
+            DataSourceID: dataSourceID,
+        },
+
+        Properties: map[string]any{
+            "Problem": map[string]any{
+                "title": []any{
+                    map[string]any{
+                        "text": map[string]any{
+                            "content": p.Title,
+                        },
+                    },
+                },
+            },
+
+            "Status": map[string]any{
+                "status": map[string]any{
+                    "name": "Need revision",
+                },
+            },
+
+            "Difficulty": map[string]any{
+                "select": map[string]any{
+                    "name": p.Difficulty,
+                },
+            },
+
+            "LeetCode Link": map[string]any{
+                "url": p.URL,
+            },
+
+            "Last Solved": map[string]any{
+                "date": map[string]any{
+                    "start": time.Now().Format("2006-01-02"),
+                },
+            },
+
+            "LeetCode Problem Number": map[string]any{
+                "number": p.Number,
+            },
+        },
+    }
+
+    return payload
+}
+
 func createClient() *http.Client{
 	client := &http.Client{
 		Timeout: 15 * time.Second,
