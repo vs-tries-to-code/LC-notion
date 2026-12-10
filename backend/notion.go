@@ -10,7 +10,7 @@ import (
 
 type NotionParent struct{
 	Type string `json:"type"`
-	DataSourceID `json:"data_source_id"`
+	DataSourceID string `json:"data_source_id"`
 }
 
 type NotionPagePayload struct{
