@@ -83,5 +83,9 @@ func main(){
 	
     fmt.Println(string(data))
 	
+    client := createClient()
+
+    sendProblem(client, payload, APIkey)
+    
 	log.Fatal(http.ListenAndServe(":5000", nil)); // nil asks Go to use its default multiplexer
 }
