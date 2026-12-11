@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+	"io"
 )
 
 type NotionParent struct{
@@ -75,10 +76,10 @@ func createClient() *http.Client{
 	return client
 }
 
-func sendProblem(client *http.Client, p Problem, APIkey string) {
+func sendProblem(client *http.Client, p NotionPagePayload, APIkey string) {
 	data, err := json.Marshal(p)
 	if(err != nil){
-		fmt.Println("Error converting to json")
+		fmt.Println("Error converting to json", err)
 		return
 	
 	}
@@ -100,7 +101,7 @@ func sendProblem(client *http.Client, p Problem, APIkey string) {
 
 	resp, err := client.Do(req)
 	if(err != nil){
-		fmt.Println("Error sending request")
+		fmt.Println("Error sending request", err)
 		return
 	}
 
@@ -109,6 +110,14 @@ func sendProblem(client *http.Client, p Problem, APIkey string) {
 	fmt.Println("Response status : ", resp.Status)
 	fmt.Println("Response code : ", resp.StatusCode)
 
+	body, err := io.ReadAll(resp.Body)
+	if(err != nil){
+		fmt.Println("Error reading response", err)
+		return
+	}
+	
+	fmt.Println("Response body: ", string(body))
+	
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
     fmt.Println("Notion API returned an error:", resp.Status)
     return
