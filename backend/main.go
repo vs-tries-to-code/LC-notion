@@ -46,9 +46,11 @@ func main(){
 
 	APIkey := os.Getenv("NOTION_API_KEY")
 	dbID := os.Getenv("NOTION_DATABASE_ID")
+	dataSourceID := os.Getenv("NOTION_DATA_SOURCE_ID")
 
 	fmt.Println("api key loaded: ", APIkey != "")
 	fmt.Println("db id loaded: ", dbID != "")
+	fmt.Println("data source id loaded:", dataSourceID  != "")
 	
 	http.HandleFunc("/", func( w http.ResponseWriter, r *http.Request){
 		switch r.Method {
@@ -63,6 +65,27 @@ func main(){
 	})
 
 	http.HandleFunc("/problems", problemsHandler)
+
+	p := Problem{
+        Number:     1,
+        Title:      "Two Sum",
+        Difficulty: "Easy",
+        URL:        "https://leetcode.com/problems/two-sum/",
+    }
 	
+    payload := createPayload(p, dataSourceID)
+	
+    data, err := json.MarshalIndent(payload, "", "    ")
+    if err != nil {
+        fmt.Println("Error converting payload to JSON:", err)
+        return
+    }
+	
+    fmt.Println(string(data))
+	
+    client := createClient()
+
+    sendProblem(client, payload, APIkey)
+    
 	log.Fatal(http.ListenAndServe(":5000", nil)); // nil asks Go to use its default multiplexer
 }
