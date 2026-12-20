@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"github.com/joho/godotenv"
 	"os"
+	"github.com/joho/godotenv"
 )
 
 type Problem struct {
@@ -38,6 +38,34 @@ func problemsHandler(w http.ResponseWriter, r *http.Request){
     fmt.Fprintln(w, "Problem received:", p.Title)
 }
 
+func handlerConstructor(APIkey string, dataSourceID string, client *http.Client) http.HandlerFunc{
+	return func(w http.ResponseWriter, r *http.Request){
+		if r.Method != http.MethodPost{
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		fmt.Fprintln(w, "only POST requests allowed")
+		return
+	}
+
+	var p Problem
+
+	err := json.NewDecoder(r.Body).Decode(&p) //r.Body is a stream from which the decoder reads the json data 
+
+	if (err != nil){
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return 
+	}
+
+	fmt.Println("Received problem:", p.Title)
+	
+    fmt.Fprintln(w, "Problem received:", p.Title)
+
+    payload := createPayload(p, dataSourceID)
+
+    sendProblem(client, payload, APIkey)
+    
+	}
+	
+}
 func main(){
 	err := godotenv.Load()
 	if (err != nil){
@@ -63,29 +91,12 @@ func main(){
 				fmt.Fprint(w, "method not allowed")
 		}
 	})
-
-	http.HandleFunc("/problems", problemsHandler)
-
-	p := Problem{
-        Number:     1,
-        Title:      "Two Sum",
-        Difficulty: "Easy",
-        URL:        "https://leetcode.com/problems/two-sum/",
-    }
-	
-    payload := createPayload(p, dataSourceID)
-	
-    data, err := json.MarshalIndent(payload, "", "    ")
-    if err != nil {
-        fmt.Println("Error converting payload to JSON:", err)
-        return
-    }
-	
-    fmt.Println(string(data))
 	
     client := createClient()
 
-    sendProblem(client, payload, APIkey)
-    
+    handler := handlerConstructor(APIkey, dataSourceID, client)
+
+    http.HandleFunc("/problems", handler)
+     
 	log.Fatal(http.ListenAndServe(":5000", nil)); // nil asks Go to use its default multiplexer
 }
